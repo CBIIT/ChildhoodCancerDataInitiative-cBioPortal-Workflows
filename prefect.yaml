@@ -370,3 +370,39 @@ deployments:
       requirements_file: requirements.txt
       directory: "{{ clone-step.directory }}"
       stream_output: True
+      
+- name: TEST-cbio_link_outs_utils
+  version: null
+  tags:
+  - TEST
+  - cbioportal
+  - V3
+  concurrency_limit: null
+  description: A flow that orchestrates the cbio link outs utils scripts.
+  entrypoint: workflows/cbio_link_utils.py:cbio_link_out
+  parameters:
+    choice: "C3DC"
+    bucket: "cbio-backup-dev"
+    runner: ""
+    sample_df_path: ""
+    patient_clinical_file_path: ""
+    manifest_path: ""
+    open_ped_can_manifest_path: ""
+    c3dc_participants_list: ""
+  work_pool:
+    name: ccdi-dcc-16gb-prefect-3.2.14-python3.9
+    work_queue_name:
+    job_variables: {}
+  schedules: []
+  pull:
+  - prefect.deployments.steps.run_shell_script:
+      script: apt-get update
+      stream_output: true
+  - prefect.deployments.steps.git_clone:
+      id: clone-step
+      repository: https://github.com/CBIIT/ChildhoodCancerDataInitiative-cBioPortal-Workflows.git
+      branch: cbio_utils
+  - prefect.deployments.steps.pip_install_requirements:
+      requirements_file: requirements.txt
+      directory: "{{ clone-step.directory }}"
+      stream_output: False
