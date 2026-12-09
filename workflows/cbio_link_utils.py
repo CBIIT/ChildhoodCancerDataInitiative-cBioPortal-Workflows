@@ -188,14 +188,14 @@ def generate_open_ped_can_link_out(open_ped_can_manifest_path, patient_clinical_
     cohort_id_hits = cohort_id_hits[~cohort_id_hits['Participant ID'].isin(kf_id_hits['Participant ID'])]
 
     # convert the cohort_id_hits to their associated Kids_First_Participant_IDs
-    cohort_id_hits_kf = open_ped_can_manifest_df_melt[open_ped_can_manifest_df_melt['cohort_participant_id'].isin(cohort_id_hits['Participant ID'])][['Kids_First_Participant_ID', 'cohort_participant_id']].drop_duplicates()
+    cohort_id_hits_kf = open_ped_can_manifest_df[open_ped_can_manifest_df['cohort_participant_id'].isin(cohort_id_hits['Participant ID'])][['Kids_First_Participant_ID', 'cohort_participant_id']].drop_duplicates()
     cohort_id_hits_kf.columns = ['Kids_First_Participant_ID', 'Participant ID']
 
     # merge back to c3dc_participants_df to get the final list of hits
     cohort_id_hits_final = cohort_id_hits_kf.merge(c3dc_participants_df, on='Participant ID', how='inner').drop_duplicates()
 
     # combine the Kids_First_Participant_ID hits and the cohort_id_hits_final to get all unique hits
-    all_hits = pd.concat([kf_id_hits, cohort_id_hits_final], ignore_index=True).drop_duplicates()
+    all_hits = pd.concat([kf_id_hits, cohort_id_hits_final], ignore_index=True).drop(columns=['id_type', 'cohort', 'sub_cohort'], errors='ignore').drop_duplicates()
     
     # find patients in OpenPedCan patient_clinical_df that have hits in all_hits
     patient_hits = patient_clinical_df[patient_clinical_df['PATIENT_ID'].isin(all_hits['Kids_First_Participant_ID'])][['PATIENT_ID', 'EXTERNAL_PATIENT_ID']]
