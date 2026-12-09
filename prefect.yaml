@@ -378,7 +378,7 @@ deployments:
   - cbioportal
   - V3
   concurrency_limit: null
-  description: A flow that orchestrates the cbio link outs utils scripts.
+  description: A flow that orchestrates the cbio link outs utils scripts. Use following input file combinations for desired outputs: C3DC: sample_df_path + manifest_path, IDC: patient_clinical_file_path + manifest_path, OpenPedCan: open_ped_can_manifest_path + c3dc_participants_list + patient_clinical_file_path
   entrypoint: workflows/cbio_link_utils.py:cbio_link_out
   parameters:
     choice: "C3DC"
