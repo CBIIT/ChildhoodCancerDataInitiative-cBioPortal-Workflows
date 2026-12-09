@@ -327,6 +327,7 @@ def cbio_link_out(choice: DropDownChoices, bucket: str, runner: str, sample_df_p
         # download input files
         file_dl(bucket, open_ped_can_manifest_path)
         file_dl(bucket, c3dc_participants_list)
+        file_dl(bucket, patient_clinical_file_path)
 
         # base file paths for input files
         open_ped_can_manifest_path = os.path.basename(open_ped_can_manifest_path)
