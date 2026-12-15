@@ -251,17 +251,17 @@ def generate_open_ped_can_link_out(open_ped_can_manifest_path, patient_clinical_
 DropDownChoices = Literal["C3DC", "IDC", "OpenPedCan"]
 
 @flow(name="CBio Link Outs", log_prints=True)
-def cbio_link_out(link_out_type: DropDownChoices, bucket: str, runner: str, sample_df_path: str=None, patient_clinical_file_path: str=None, manifest_path: str=None, open_ped_can_manifest_path: str=None, c3dc_participants_list: str=None):
+def cbio_link_out(link_out_type: DropDownChoices, bucket: str, runner: str, sample_clinical_file_path: str=None, patient_clinical_file_path: str=None, manifest_path: str=None, openpedcan_manifest_path: str=None, c3dc_participants_list: str=None):
     """Generates link out files for different data sources based on the choice.
 
     Args:
         link_out_type (DropDownChoices): The data source choice for generating link out files.
         bucket (str): The S3 bucket to upload the generated link out files to.
         runner (str): The destination directory in bucket for output files.
-        sample_df_path (str, optional): Path to data_clinical_sample file. Defaults to None.
+        sample_clinical_file_path (str, optional): Path to data_clinical_sample file. Defaults to None.
         patient_clinical_file_path (str, optional): Path to data_clinical_patient file. Defaults to None.
         manifest_path (str, optional): Path to the CCDI DCC manifest XLSX file. Defaults to None.
-        open_ped_can_manifest_path (str, optional): Path to the OpenPedCan reference file. Defaults to None.
+        openpedcan_manifest_path (str, optional): Path to the OpenPedCan reference file. Defaults to None.
         c3dc_participants_list (str, optional): Path to the C3DC participants list file. Defaults to None.
     """
 
@@ -274,13 +274,13 @@ def cbio_link_out(link_out_type: DropDownChoices, bucket: str, runner: str, samp
         if not manifest_path:
             raise ValueError("manifest_path is required for C3DC choice")
     elif link_out_type == "IDC":
-        if not sample_df_path:
-            raise ValueError("sample_df_path is required for IDC choice")
+        if not sample_clinical_file_path:
+            raise ValueError("sample_clinical_file_path is required for IDC choice")
         if not manifest_path:
             raise ValueError("manifest_path is required for IDC choice")
     elif link_out_type == "OpenPedCan":
-        if not open_ped_can_manifest_path:
-            raise ValueError("open_ped_can_manifest_path is required for OpenPedCan choice")
+        if not openpedcan_manifest_path:
+            raise ValueError("openpedcan_manifest_path is required for OpenPedCan choice")
         if not c3dc_participants_list:
             raise ValueError("c3dc_participants_list is required for OpenPedCan choice")
         if not patient_clinical_file_path:
@@ -310,14 +310,14 @@ def cbio_link_out(link_out_type: DropDownChoices, bucket: str, runner: str, samp
         logger.info("Downloading input files for IDC choice")
 
         # download input files
-        file_dl(bucket, sample_df_path)
+        file_dl(bucket, sample_clinical_file_path)
         file_dl(bucket, manifest_path)
 
         # base file paths for input files
-        sample_df_path = os.path.basename(sample_df_path)
+        sample_clinical_file_path = os.path.basename(sample_clinical_file_path)
         manifest_path = os.path.basename(manifest_path)
 
-        op_file = generate_idc_link_out(sample_df_path, manifest_path)
+        op_file = generate_idc_link_out(sample_clinical_file_path, manifest_path)
         logger.info(f"Generated IDC link out file: {op_file}")
 
     elif link_out_type == "OpenPedCan":
@@ -325,16 +325,16 @@ def cbio_link_out(link_out_type: DropDownChoices, bucket: str, runner: str, samp
         logger.info("Downloading input files for OpenPedCan choice")
 
         # download input files
-        file_dl(bucket, open_ped_can_manifest_path)
+        file_dl(bucket, openpedcan_manifest_path)
         file_dl(bucket, c3dc_participants_list)
         file_dl(bucket, patient_clinical_file_path)
 
         # base file paths for input files
-        open_ped_can_manifest_path = os.path.basename(open_ped_can_manifest_path)
+        openpedcan_manifest_path = os.path.basename(openpedcan_manifest_path)
         c3dc_participants_list = os.path.basename(c3dc_participants_list)
         patient_clinical_file_path = os.path.basename(patient_clinical_file_path)
 
-        output_files = generate_open_ped_can_link_out(open_ped_can_manifest_path, patient_clinical_file_path, c3dc_participants_list)
+        output_files = generate_open_ped_can_link_out(openpedcan_manifest_path, patient_clinical_file_path, c3dc_participants_list)
         merged_df_file, summary_counts_file, resource_file = output_files[:3]
         logger.info(f"Generated OpenPedCan link out files: {merged_df_file}, {summary_counts_file}, {resource_file}, and upset plots: {output_files[3:]}")
 

@@ -388,10 +388,10 @@ deployments:
     link_out_type: "C3DC"
     bucket: "cbio-backup-dev"
     runner: ""
-    sample_df_path: ""
+    sample_clinical_file_path: ""
     patient_clinical_file_path: ""
     manifest_path: ""
-    open_ped_can_manifest_path: ""
+    openpedcan_manifest_path: ""
     c3dc_participants_list: ""
   work_pool:
     name: ccdi-dcc-16gb-prefect-3.4.19-python3.13
