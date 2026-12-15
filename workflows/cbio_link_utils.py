@@ -232,6 +232,9 @@ def generate_open_ped_can_link_out(open_ped_can_manifest_path, patient_clinical_
     # drop the 'Participant ID' and 'Study ID' columns for the resource file
     resource_df = resource_df.drop(columns=['Participant ID', 'Study ID'])
 
+    # drop duplicate rows for the resource file
+    resource_df = resource_df.drop_duplicates()
+
     # rename columns for resource file
     resource_df.columns = ['PATIENT_ID', 'RESOURCE_ID', 'URL']
 
@@ -255,7 +258,7 @@ def cbio_link_out(link_out_type: DropDownChoices, bucket: str, runner: str, samp
     """Generates link out files for different data sources based on the choice.
 
     Args:
-        link_out_type (DropDownChoices): The data source choice for generating link out files.
+        link_out_type (DropDownChoices): The external data source choice for generating link out files.
         bucket (str): The S3 bucket to upload the generated link out files to.
         runner (str): The destination directory in bucket for output files.
         sample_clinical_file_path (str, optional): Path to data_clinical_sample file. Defaults to None.
