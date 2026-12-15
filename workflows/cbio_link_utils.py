@@ -251,11 +251,11 @@ def generate_open_ped_can_link_out(open_ped_can_manifest_path, patient_clinical_
 DropDownChoices = Literal["C3DC", "IDC", "OpenPedCan"]
 
 @flow(name="CBio Link Outs", log_prints=True)
-def cbio_link_out(choice: DropDownChoices, bucket: str, runner: str, sample_df_path: str=None, patient_clinical_file_path: str=None, manifest_path: str=None, open_ped_can_manifest_path: str=None, c3dc_participants_list: str=None):
+def cbio_link_out(link_out_type: DropDownChoices, bucket: str, runner: str, sample_df_path: str=None, patient_clinical_file_path: str=None, manifest_path: str=None, open_ped_can_manifest_path: str=None, c3dc_participants_list: str=None):
     """Generates link out files for different data sources based on the choice.
 
     Args:
-        choice (DropDownChoices): The data source choice for generating link out files.
+        link_out_type (DropDownChoices): The data source choice for generating link out files.
         bucket (str): The S3 bucket to upload the generated link out files to.
         runner (str): The destination directory in bucket for output files.
         sample_df_path (str, optional): Path to data_clinical_sample file. Defaults to None.
@@ -268,17 +268,17 @@ def cbio_link_out(choice: DropDownChoices, bucket: str, runner: str, sample_df_p
     logger = get_run_logger()
 
     # for each choice, check that correspoinding inputs were provided
-    if choice == "C3DC":
+    if link_out_type == "C3DC":
         if not patient_clinical_file_path:
             raise ValueError("patient_clinical_file_path is required for C3DC choice")
         if not manifest_path:
             raise ValueError("manifest_path is required for C3DC choice")
-    elif choice == "IDC":
+    elif link_out_type == "IDC":
         if not sample_df_path:
             raise ValueError("sample_df_path is required for IDC choice")
         if not manifest_path:
             raise ValueError("manifest_path is required for IDC choice")
-    elif choice == "OpenPedCan":
+    elif link_out_type == "OpenPedCan":
         if not open_ped_can_manifest_path:
             raise ValueError("open_ped_can_manifest_path is required for OpenPedCan choice")
         if not c3dc_participants_list:
@@ -286,11 +286,11 @@ def cbio_link_out(choice: DropDownChoices, bucket: str, runner: str, sample_df_p
         if not patient_clinical_file_path:
                     raise ValueError("patient_clinical_file_path is required for OpenPedCan choice")
     else:
-        raise ValueError(f"Invalid choice: {choice}")
+        raise ValueError(f"Invalid choice: {link_out_type}")
 
-    logger.info(f"Generating link out files for choice: {choice}")
+    logger.info(f"Generating link out files for choice: {link_out_type}")
 
-    if choice == "C3DC":
+    if link_out_type == "C3DC":
 
         logger.info("Downloading input files for C3DC choice")
 
@@ -305,7 +305,7 @@ def cbio_link_out(choice: DropDownChoices, bucket: str, runner: str, sample_df_p
         op_file = generate_c3dc_link_out(patient_clinical_file_path, manifest_path)
         logger.info(f"Generated C3DC link out file: {op_file}")
 
-    elif choice == "IDC":
+    elif link_out_type == "IDC":
 
         logger.info("Downloading input files for IDC choice")
 
@@ -320,7 +320,7 @@ def cbio_link_out(choice: DropDownChoices, bucket: str, runner: str, sample_df_p
         op_file = generate_idc_link_out(sample_df_path, manifest_path)
         logger.info(f"Generated IDC link out file: {op_file}")
 
-    elif choice == "OpenPedCan":
+    elif link_out_type == "OpenPedCan":
 
         logger.info("Downloading input files for OpenPedCan choice")
 
@@ -339,10 +339,10 @@ def cbio_link_out(choice: DropDownChoices, bucket: str, runner: str, sample_df_p
         logger.info(f"Generated OpenPedCan link out files: {merged_df_file}, {summary_counts_file}, {resource_file}, and upset plots: {output_files[3:]}")
 
     else:
-        raise ValueError(f"Invalid choice: {choice}")
+        raise ValueError(f"Invalid choice: {link_out_type}")
 
     # upload the generated link out file
-    if choice == "OpenPedCan":
+    if link_out_type == "OpenPedCan":
         for data_file in output_files:
             upload_to_s3(
                 data_file,

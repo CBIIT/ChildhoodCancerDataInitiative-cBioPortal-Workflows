@@ -385,7 +385,7 @@ deployments:
     OpenPedCan: open_ped_can_manifest_path + c3dc_participants_list + patient_clinical_file_path
   entrypoint: workflows/cbio_link_utils.py:cbio_link_out
   parameters:
-    choice: "C3DC"
+    link_out_type: "C3DC"
     bucket: "cbio-backup-dev"
     runner: ""
     sample_df_path: ""
