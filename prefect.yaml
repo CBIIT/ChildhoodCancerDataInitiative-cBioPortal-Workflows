@@ -371,10 +371,10 @@ deployments:
       directory: "{{ clone-step.directory }}"
       stream_output: True
       
-- name: TEST-cbio_link_outs_utils
+- name: cbio_link_outs_utils
   version: null
   tags:
-  - TEST
+  - PROD
   - cbioportal
   - V3
   concurrency_limit: null
@@ -405,7 +405,7 @@ deployments:
   - prefect.deployments.steps.git_clone:
       id: clone-step
       repository: https://github.com/CBIIT/ChildhoodCancerDataInitiative-cBioPortal-Workflows.git
-      branch: cbio_utils
+      branch: main
   - prefect.deployments.steps.pip_install_requirements:
       requirements_file: requirements.txt
       directory: "{{ clone-step.directory }}"
